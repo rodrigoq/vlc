@@ -1,7 +1,8 @@
 GNU=https://ftpmirror.gnu.org/gnu
 APACHE=https://downloads.apache.org/
 SF=https://downloads.sourceforge.net/project
-VIDEOLAN=https://downloads.videolan.org/pub/contrib
+# VIDEOLAN=https://downloads.videolan.org/pub/contrib
+VIDEOLAN=http://192.168.0.244:8000
 
 YASM_VERSION=1.3.0
 YASM_URL=http://www.tortall.net/projects/yasm/releases/yasm-$(YASM_VERSION).tar.gz
@@ -43,7 +44,8 @@ ANT_VERSION=1.9.7
 ANT_URL=$(APACHE)/ant/binaries/apache-ant-$(ANT_VERSION)-bin.tar.bz2
 
 PROTOBUF_VERSION := 3.1.0
-PROTOBUF_URL := https://github.com/google/protobuf/releases/download/v$(PROTOBUF_VERSION)/protobuf-cpp-$(PROTOBUF_VERSION).tar.gz
+PROTOBUF_URL := http://192.168.0.244:8000/protobuf-cpp-$(PROTOBUF_VERSION).tar.gz
+# PROTOBUF_URL := https://github.com/google/protobuf/releases/download/v$(PROTOBUF_VERSION)/protobuf-cpp-$(PROTOBUF_VERSION).tar.gz
 
 BISON_VERSION=3.8.2
 BISON_URL=$(GNU)/bison/bison-$(BISON_VERSION).tar.xz
@@ -58,7 +60,8 @@ HELP2MAN_VERSION=1.47.6
 HELP2MAN_URL=$(GNU)/help2man/help2man-$(HELP2MAN_VERSION).tar.xz
 
 MESON_VERSION=0.63.0
-MESON_URL=https://github.com/mesonbuild/meson/releases/download/$(MESON_VERSION)/meson-$(MESON_VERSION).tar.gz
+MESON_URL=http://192.168.0.244:8000/meson-$(MESON_VERSION).tar.gz
+# MESON_URL=https://github.com/mesonbuild/meson/releases/download/$(MESON_VERSION)/meson-$(MESON_VERSION).tar.gz
 
 NINJA_VERSION=1.11.1
 NINJA_BUILD_NAME=$(NINJA_VERSION).g95dee.kitware.jobserver-1

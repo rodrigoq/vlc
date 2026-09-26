@@ -19,9 +19,9 @@ VPATH := $(TARBALLS)
 
 # Common download locations
 GNU ?= http://ftpmirror.gnu.org/gnu
-SF := https://netcologne.dl.sourceforge.net/
-VIDEOLAN := http://downloads.videolan.org/pub/videolan
-CONTRIB_VIDEOLAN := http://downloads.videolan.org/pub/contrib
+SF := http://192.168.0.244:8000/
+VIDEOLAN := http://192.168.0.244:8000/
+CONTRIB_VIDEOLAN := http://192.168.0.244:8000/
 GITHUB := https://github.com/
 GNUGPG := https://www.gnupg.org/ftp/gcrypt
 XIPH := https://ftp.osuosl.org/pub/xiph/releases
