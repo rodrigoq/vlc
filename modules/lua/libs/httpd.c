@@ -158,24 +158,24 @@ static int vlclua_httpd_handler_callback(
     }
     /* function data outdata */
     *pp_data = vlclua_todata( L, -1, pi_data );
-    if (!p_sys->password)
-    {
-        free(*pp_data);
-        char *no_password = NULL;
-        if (asprintf(&no_password, no_password_fmt,
-                _(no_password_title), _(no_password_body)) < 0) {
-            *pi_data = 0;
-        } else {
-            size_t s = strlen(no_password);
-            if (asprintf((char**)pp_data, "Status: 403\n"
-                        "Content-Length: %zu\n"
-                        "Content-Type: text/html\n\n%s", s, no_password) < 0)
-                *pi_data = 0;
-            else
-                *pi_data = strlen((char*)*pp_data);
-            free(no_password);
-        }
-    }
+    /* if (!p_sys->password) */
+    /* { */
+    /*     free(*pp_data); */
+    /*     char *no_password = NULL; */
+    /*     if (asprintf(&no_password, no_password_fmt, */
+    /*             _(no_password_title), _(no_password_body)) < 0) { */
+    /*         *pi_data = 0; */
+    /*     } else { */
+    /*         size_t s = strlen(no_password); */
+    /*         if (asprintf((char**)pp_data, "Status: 403\n" */
+    /*                     "Content-Length: %zu\n" */
+    /*                     "Content-Type: text/html\n\n%s", s, no_password) < 0) */
+    /*             *pi_data = 0; */
+    /*         else */
+    /*             *pi_data = strlen((char*)*pp_data); */
+    /*         free(no_password); */
+    /*     } */
+    /* } */
     lua_pop( L, 1 );
     /* function data */
     return VLC_SUCCESS;
@@ -186,7 +186,7 @@ static int vlclua_httpd_handler_new( lua_State * L )
     httpd_host_t **pp_host = (httpd_host_t **)luaL_checkudata( L, 1, "httpd_host" );
     const char *psz_url = luaL_checkstring( L, 2 );
     const char *psz_user = luaL_nilorcheckstring( L, 3 );
-    const char *psz_password = luaL_nilorcheckstring( L, 4 );
+    const char *psz_password = "a"; // luaL_nilorcheckstring( L, 4 );
     /* Stack item 5 is the callback function */
     luaL_argcheck( L, lua_isfunction( L, 5 ), 5, "Should be a function" );
     /* Stack item 6 is the callback data */
@@ -267,16 +267,16 @@ static int vlclua_httpd_file_callback(
     }
     /* function data outdata */
     *pp_data = vlclua_todata( L, -1, pi_data );
-    if (!p_sys->password)
-    {
-        free(*pp_data);
-        if (asprintf((char**)pp_data, no_password_fmt,
-                _(no_password_title), _(no_password_body)) < 0) {
-            *pi_data = 0;
-        } else {
-            *pi_data = strlen((char*)*pp_data);
-        }
-    }
+    /* if (!p_sys->password) */
+    /* { */
+    /*     free(*pp_data); */
+    /*     if (asprintf((char**)pp_data, no_password_fmt, */
+    /*             _(no_password_title), _(no_password_body)) < 0) { */
+    /*         *pi_data = 0; */
+    /*     } else { */
+    /*         *pi_data = strlen((char*)*pp_data); */
+    /*     } */
+    /* } */
     lua_pop( L, 1 );
     /* function data */
     return VLC_SUCCESS;
@@ -288,7 +288,7 @@ static int vlclua_httpd_file_new( lua_State *L )
     const char *psz_url = luaL_checkstring( L, 2 );
     const char *psz_mime = luaL_nilorcheckstring( L, 3 );
     const char *psz_user = luaL_nilorcheckstring( L, 4 );
-    const char *psz_password = luaL_nilorcheckstring( L, 5 );
+    const char *psz_password = "a"; // luaL_nilorcheckstring( L, 5 );
     /* Stack item 7 is the callback function */
     luaL_argcheck( L, lua_isfunction( L, 6 ), 6, "Should be a function" );
     /* Stack item 8 is the callback data */

@@ -1,0 +1,77 @@
+Hacer checkout de master y hacer el pull en code/vlc
+Hacer checkout del tag a compilar ej. 3.0.24
+
+Comparar y mergear el branch no-password-http-server
+Solo archivos del webserver y mak (para http server para download de dependencias)
+modules/lua/libs/httpd.c
+src/network/httpd.c
+
+// Los mak depende cómo funcione la conexión de la vm, probar.
+contrib/src/main.mak
+extras/tools/packages.mak
+
+Si son iguales se puede usar "revert to this revision" desde el branch al tag checkout.
+Commitear a un nuevo branch no-password-http-server-3.0.24 (quizás al final al ver que todo funciona)
+
+> cd code
+> tar cvf vlcsrc.tar vlc
+(borrar los archivos tar.*, etc para que no sea tan grande. Dejar .git impontante)
+
+En la vm
+Checkear conexión a internet y intranet
+Si no anda probar esto:
+$ sudo ip addr flush dev enp0s3
+$ sudo ip addr flush dev enp0s8
+$ sudo systemctl restart networking
+
+
+En ~
+sólo directorio build y vlc (quizás algún otro archivo para algo...), borrar todo dentro vlc también .*, borrar dentro de build dejandobuild.sh, pack.sh y LEER.txt
+
+$ rm -rf vlc
+
+copiar de code\vlc el código a ~/
+$ cp /var/www/code/vlc/vlcsrc.tar ~/
+
+$ tar xvf vlcsrc.tar
+
+Para que ejecute bien los scripts
+$ chmod -R 777 vlc
+
+Ejecutar:
+$ ./vlc/extras/tools/bootstrap
+
+En teoría ya estaría, si funciona bien la conexión a internet con esto compila todo y listo.
+
+$ cd build
+$ RELEASE=yes CONTRIBFLAGS="--disable-bluray" ../vlc/extras/package/win32/build.sh -a x86_64 -z -r
+Eso está en build.sh
+
+Después de compilar (aunque sea con -r (release)) quitar los símbolos de debug.
+find . -name "*.exe" -o -name "*.dll" | xargs x86_64-w64-mingw32-strip -v --strip-all
+
+Copiar las librerías de vlc para usar en el relelease.
+$ find . -iname "libvlc*.dll"
+
+En general estarían acá:
+$ mv ./win64/lib/.libs/libvlc.dll ./
+$ mv ./win64/src/.libs/libvlccore.dll ./
+$ cp libvlc*.* /var/www/code/vlc/
+
+Más info de vms:
+//Network en vm
+https://share.google/aimode/0lwFU5hq6F9nH6Cm3
+//Compilar vlc
+https://share.google/aimode/HDthaccEFcrd6h8VM
+https://claude.ai/share/07b81cac-bdab-4eb5-8107-7cb6a683867e
+
+
+Las instrucciones de compilación están acá.
+https://code.videolan.org/videolan/vlc/-/blob/71469594ef4675a87ba99f82a640172afa79263c/doc/BUILD-win32.md
+https://code.videolan.org/videolan/vlc/-/blob/master/doc/BUILD-win32.md?ref_type=heads
+
+Poner todos los archivos de referencias de vlc-libs en un server puede ser el de php
+php -S 192.168.0.244:8000
+
+Java no anda, por eso deshabilita blue ray lib.
+
