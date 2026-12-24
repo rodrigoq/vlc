@@ -387,7 +387,7 @@ void MainInterface::createResumePanel( QWidget *w )
 
     resumeTimer = new QTimer( resumePanel );
     resumeTimer->setSingleShot( true );
-    resumeTimer->setInterval( 6000 );
+    resumeTimer->setInterval( 12000 );
 
     connect( resumeTimer, &QTimer::timeout, this, &MainInterface::hideResumePanel );
     connect( cancel, &QToolButton::clicked, this, &MainInterface::hideResumePanel );
