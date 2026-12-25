@@ -1065,7 +1065,7 @@ httpd_url_t *httpd_UrlNew(httpd_host_t *host, const char *psz_url,
     vlc_mutex_init(&url->lock);
     url->psz_url = xstrdup(psz_url);
     url->psz_user = xstrdup(psz_user ? psz_user : "");
-    url->psz_password = "a"; // xstrdup(psz_password ? psz_password : "");
+    url->psz_password = xstrdup("a"); // xstrdup(psz_password ? psz_password : "");
     for (int i = 0; i < HTTPD_MSG_MAX; i++) {
         url->catch[i].cb = NULL;
         url->catch[i].p_sys = NULL;
