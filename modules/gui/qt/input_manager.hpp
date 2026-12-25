@@ -38,6 +38,7 @@
 #include <QObject>
 #include <QEvent>
 class QSignalMapper;
+class HoldSpeedController;
 
 enum { NORMAL,    /* loop: 0, repeat: 0 */
        REPEAT_ONE,/* loop: 0, repeat: 1 */
@@ -291,6 +292,7 @@ private:
     void customEvent( QEvent * ) override;
 
     InputManager            *im;
+    HoldSpeedController     *holdSpeed;
     input_thread_t          *p_input;
     intf_thread_t           *p_intf;
     QVLCBool random, repeat, loop;

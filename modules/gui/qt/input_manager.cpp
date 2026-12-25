@@ -29,6 +29,7 @@
 
 #include "input_manager.hpp"
 #include "recents.hpp"
+#include "managers/hold_speed.hpp"
 
 #include <vlc_actions.h>           /* ACTION_ID */
 #include <vlc_url.h>            /* vlc_uri_decode */
@@ -986,6 +987,8 @@ MainInputManager::MainInputManager( intf_thread_t *_p_intf )
       volume( VLC_OBJECT(THEPL), "volume" ), mute( VLC_OBJECT(THEPL), "mute" )
 {
     im = new InputManager( this, p_intf );
+    holdSpeed = new HoldSpeedController( p_intf, this );
+    connect( im, &InputManager::voutListChanged, holdSpeed, &HoldSpeedController::setVouts );
 
     /* Audio Menu */
     menusAudioMapper = new QSignalMapper();

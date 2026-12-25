@@ -765,6 +765,8 @@ modules/gui/qt/main_interface_win32.cpp
 modules/gui/qt/main_interface_win32.hpp
 modules/gui/qt/managers/addons_manager.cpp
 modules/gui/qt/managers/addons_manager.hpp
+modules/gui/qt/managers/hold_speed.cpp
+modules/gui/qt/managers/hold_speed.hpp
 modules/gui/qt/menus.cpp
 modules/gui/qt/menus.hpp
 modules/gui/qt/qt.cpp
