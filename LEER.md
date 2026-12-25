@@ -1,6 +1,6 @@
 # Cómo compilar este VLC (Windows 64 bits)
 
-VLC 3.0.24 con cambios propios. Se compila en la VM Debian y se usa en Windows como carpeta portable.
+VLC 3.0.24 con cambios propios. Se compila en la VM Debian y se usa en Windows como carpeta portable o con un instalador.
 
 Este archivo reemplaza a `LEER.txt` para compilar el programa completo. El procedimiento de `LEER.txt` (`build.sh` con `-z`) sólo genera `libvlc.dll` y `libvlccore.dll`: no compila `vlc.exe` ni la interfaz.
 
@@ -29,6 +29,8 @@ cd ~/build
 
 Queda en `C:\Users\Admin\Code\vlc\build\vlc-3.0.24\vlc.exe`. Cerrar antes el VLC del portable: si está abierto, no se puede sobrescribir.
 
+Para armar también el instalador: `./instalador.sh` (después de `portable.sh`; no recompila).
+
 ## Preparar todo desde cero
 
 ### 1. Requisitos de la VM
@@ -41,7 +43,8 @@ Queda en `C:\Users\Admin\Code\vlc\build\vlc-3.0.24\vlc.exe`. Cerrar antes el VLC
 sudo apt install build-essential autoconf automake autopoint libtool libtool-bin pkg-config \
   gettext bison flex gperf nasm yasm cmake ant git python3 python3-mako python3-setuptools \
   g++-mingw-w64-x86-64 gcc-mingw-w64-x86-64 mingw-w64-tools help2man texinfo \
-  libltdl-dev p7zip-full dos2unix unzip zip wget curl zstd wine
+  libltdl-dev p7zip-full dos2unix unzip zip wget curl zstd wine \
+  nsis gcc-mingw-w64-i686
 ```
 
 Si no anda la red:
@@ -70,6 +73,7 @@ cd ~/build
 ./preparar.sh        # herramientas y librerías precompiladas; una vez por versión
 ./build-release.sh   # compila todo; tiene que decir "release ok: 360 plugins"
 ./portable.sh        # arma el portable y lo copia al share
+./instalador.sh      # opcional: arma el instalador y lo copia al share
 ```
 
 Tiempos medidos en la VM actual (11 núcleos, 31 GB de RAM):
@@ -80,6 +84,7 @@ Tiempos medidos en la VM actual (11 núcleos, 31 GB de RAM):
 | `preparar.sh` | 2 min | no hace falta |
 | `build-release.sh` | 7 min | 30 s |
 | `portable.sh` | 10 s | 10 s |
+| `instalador.sh` | 1 min | 1 min |
 
 ### 4. En Windows (opcional)
 
@@ -96,7 +101,7 @@ Hay que repetirlo si se mueve la carpeta o se cambian plugins.
 
 1. En Windows, bajar los tags y crear un branch desde el tag nuevo: `git fetch upstream --tags` (`upstream` es el repo oficial; si falta: `git remote add upstream https://github.com/videolan/vlc.git`) y `git checkout -b no-password-http-server-X.Y.Z X.Y.Z`.
 2. Traer los cambios propios con `git cherry-pick` de los commits del branch anterior, o mergeando los archivos de la tabla de arriba.
-3. En la VM, mirar qué hay en `~/vlc` y `~/build` antes de borrar. Después borrar `~/vlc` y, dentro de `~/build`, las carpetas `extras`, `contrib`, `release` y `portable-out`.
+3. En la VM, mirar qué hay en `~/vlc` y `~/build` antes de borrar. Después borrar `~/vlc` y, dentro de `~/build`, las carpetas `extras`, `contrib`, `release`, `portable-out` e `instalador-out`.
 4. Volver a sacar los scripts de este archivo y repetir el paso 3 de la sección anterior.
 
 `preparar.sh` busca solo las librerías que corresponden a cada versión. Si aparecen errores `undefined reference`, ver "Problemas conocidos".
@@ -111,6 +116,7 @@ Hay que repetirlo si se mueve la carpeta o se cambian plugins.
 - **Tamaño de `vlc.exe`:** pesa unos 120 KB y el oficial 1 MB, porque el oficial incluye Breakpad (envía informes de fallos a VideoLAN) y la firma digital. No falta nada para reproducir.
 - **Sin firma:** Windows puede mostrar un aviso de SmartScreen si la carpeta se copia a otra computadora.
 - **No incluye** `axvlc.dll` (ActiveX para navegadores) ni instalador.
+- **Instalador:** usa el script NSIS del oficial y queda en `build\vlc-3.0.24-win64-patched.exe`. Se instala encima del VLC que haya y conserva la configuración de `%APPDATA%\vlc`. No está firmado, así que Windows avisa "editor desconocido". No incluye el plugin ActiveX, que está en otro repositorio (npapi-vlc).
 - **Idioma:** se compila sólo en inglés (`--disable-nls`). El selector de idioma sigue apareciendo en las preferencias, pero no tiene efecto. Para volver a incluir los idiomas: en `build-release.sh`, sacar `--disable-nls` y el bloque que borra `release` si tiene idiomas; en `portable.sh`, sacar la línea que borra `locale`. Después borrar `~/build/release` y compilar de nuevo.
 - **Blu-ray:** ya no hace falta `--disable-bluray` ni Java, porque las librerías vienen compiladas.
 - **Thumbnails:** sólo para archivos locales. No probado: pantalla completa y 4K.
@@ -260,4 +266,26 @@ cd .. && rm -f ../$V-portable.7z && 7z a -mx=3 ../$V-portable.7z $V >/dev/null |
 rm -rf "$DEST/$V/locale"   # idiomas de una compilación anterior
 mkdir -p "$DEST" && cp -r $V "$DEST/" || { echo "ERROR al copiar (¿VLC abierto?)"; exit 1; }
 echo "portable ok: $DEST/$V"
+```
+
+### instalador.sh
+
+```bash
+#!/bin/bash
+# Arma el instalador de Windows (NSIS, el mismo script del oficial) con los binarios que dejó portable.sh.
+# No compila VLC. Uso: ./instalador.sh [destino]
+DEST=${1:-/var/www/code/vlc/build}
+V=$(basename $(ls -d release/vlc-*/ | head -1)); B=$PWD; N=$(realpath ../vlc)/extras/package/win32/NSIS
+[ -f portable-out/$V/vlc.exe ] || { echo "ERROR: primero correr ./portable.sh"; exit 1; }
+rm -rf instalador-out && mkdir instalador-out && cp -r portable-out/$V instalador-out/ && cd instalador-out/$V || exit 1
+rmdir portable || exit 1   # con esa carpeta la configuración no iría a %APPDATA%\vlc
+mkdir NSIS && cp $N/nsProcess.nsh $N/vlc_branding.bmp NSIS/ && cp -r $N/languages $N/helpers . || exit 1
+i686-w64-mingw32-gcc $N/nsProcess/nsProcess.c $N/nsProcess/pluginapi.c -shared -o NSIS/nsProcess.dll \
+  -lole32 -static-libgcc -D_UNICODE=1 -DUNICODE=1 && i686-w64-mingw32-strip NSIS/nsProcess.dll || exit 1
+# Sin ActiveX (axvlc.dll sale de otro repo, npapi-vlc) y con "-patched" en el nombre
+sed -e '/^!define INSTALL_ACTIVEX/d' -e '/OutFile/s/-win64\.exe/-win64-patched.exe/' \
+  $B/release/extras/package/win32/NSIS/vlc.win32.nsi > vlc.win32.nsi
+makensis -V2 vlc.win32.nsi || { echo "ERROR en makensis"; exit 1; }
+cp ../$V-win64-patched.exe "$DEST/" || { echo "ERROR al copiar"; exit 1; }
+echo "instalador ok: $DEST/$V-win64-patched.exe"
 ```
