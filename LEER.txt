@@ -26,7 +26,10 @@ $ sudo systemctl restart networking
 
 
 En ~
-sólo directorio build y vlc (quizás algún otro archivo para algo...), borrar todo dentro vlc también .*, borrar dentro de build dejandobuild.sh, pack.sh y LEER.txt
+sólo directorio build y vlc (quizás algún otro archivo para algo...), borrar todo dentro vlc también .*, borrar dentro de build dejando build.sh, pack.sh, LEER.txt, LEER.md
+y los scripts nuevos: fuentes.sh, preparar.sh, mkcompat.sh, build-release.sh y portable.sh (NO borrarlos).
+Si se borran, se pueden volver a sacar de LEER.md (están al final, con el comando para extraerlos).
+Para compilar el programa completo (vlc.exe con interfaz) seguir LEER.md; lo de acá sólo genera libvlc.dll y libvlccore.dll.
 
 $ rm -rf vlc
 
