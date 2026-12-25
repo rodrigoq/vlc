@@ -26,6 +26,7 @@
 
 #include <QWidget>
 #include <QPainterPath>
+#include <QImage>
 
 class TimeTooltip : public QWidget
 {
@@ -33,6 +34,8 @@ class TimeTooltip : public QWidget
 public:
     explicit TimeTooltip( QWidget *parent = 0 );
     void setTip( const QPoint& pos, const QString& time, const QString& text );
+    /* Picture shown above the text, none if the image is null */
+    void setThumbnail( const QImage& );
     virtual void show();
 
 protected:
@@ -41,12 +44,15 @@ protected:
 private:
     void adjustPosition();
     void buildPath();
+    QSize thumbnailSize() const;
     QPoint mTarget;
     QString mTime;
     QString mText;
     QString mDisplayedText;
     QFont mFont;
     QRect mBox;
+    QRect mTextBox;
+    QImage mThumbnail;
     QPainterPath mPainterPath;
     int mTipX;
 };

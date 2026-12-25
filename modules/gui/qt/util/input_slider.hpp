@@ -89,6 +89,11 @@ protected:
     float getValuePercentageFromXPos( int );
     int   getValueFromXPos( int );
 
+    void updateTooltip( const QPoint & );
+    void hideTooltip();
+    void clearThumbnail();
+    void requestThumbnail( float );
+
 private:
     intf_thread_t *p_intf;
     bool isSliding;        /* Whether we are currently sliding by user action */
@@ -97,6 +102,8 @@ private:
     char psz_length[MSTRTIME_MAX_SIZE];               /* Used for the ToolTip */
     QTimer *seekLimitTimer;
     TimeTooltip *mTimeTooltip;
+    qint64 mThumbnailKey;      /* thumbnail under the mouse, -1 if none */
+    bool b_thumbnailShown;     /* the tooltip shows a picture of that thumbnail */
     float f_buffering;
     QTime bufferingStart;
     SeekPoints* chapters;
@@ -135,6 +142,7 @@ private slots:
     void updatePos();
     void inputUpdated( bool );
     void startAnimLoading();
+    void thumbnailReady( qint64, const QImage & );
 
 signals:
     void sliderDragged( float );

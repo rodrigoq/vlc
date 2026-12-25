@@ -33,6 +33,7 @@
 #include "util/timetooltip.hpp"
 #include "adapters/seekpoints.hpp"
 #include "input_manager.hpp"
+#include "managers/thumbnailer.hpp"
 #include "imagehelper.hpp"
 #include "customwidgets.hpp"
 #include <vlc_actions.h>
@@ -63,6 +64,8 @@ namespace {
 
     int const FADE_DURATION = 300;
     int const FADEOUT_DELAY = 2000;
+
+    QSize const THUMBNAIL_SIZE( 240, 135 );
 }
 
 SeekSlider::SeekSlider( intf_thread_t *p_intf, Qt::Orientation q, QWidget *_parent, bool _static )
@@ -76,6 +79,8 @@ SeekSlider::SeekSlider( intf_thread_t *p_intf, Qt::Orientation q, QWidget *_pare
     chapters = NULL;
     mHandleLength = -1;
     b_seekable = true;
+    mThumbnailKey = -1;
+    b_thumbnailShown = false;
     alternativeStyle = NULL;
 
     // prepare some static colors
@@ -171,6 +176,7 @@ SeekSlider::SeekSlider( intf_thread_t *p_intf, Qt::Orientation q, QWidget *_pare
     connect( hideHandleTimer, &QTimer::timeout, this, &SeekSlider::hideHandle );
     connect( startAnimLoadingTimer, &QTimer::timeout, this, &SeekSlider::startAnimLoading );
     mTimeTooltip->installEventFilter( this );
+    connect( THEMIM->getThumbnailer(), &VideoThumbnailer::ready, this, &SeekSlider::thumbnailReady );
 
     connect(&wheelEventConverter, &WheelToVLCConverter::vlcWheelKey, this, [this](int vlcButton){
         vlc_tick_t i_size = var_InheritInteger( this->p_intf->obj.libvlc, "short-jump-size" );
@@ -231,13 +237,14 @@ void SeekSlider::setPosition( float pos, int64_t time, int length )
     if( pos == -1.0  || ! b_seekable )
     {
         setEnabled( false );
-        mTimeTooltip->hide();
+        hideTooltip();
         isSliding = false;
         setValue( 0 );
         return;
     }
-    else
-        setEnabled( true );
+
+    const bool b_changed = !isEnabled() || inputLength != length;
+    setEnabled( true );
 
     if( !isSliding )
     {
@@ -251,6 +258,16 @@ void SeekSlider::setPosition( float pos, int64_t time, int length )
     }
 
     inputLength = length;
+
+    /* The mouse may be waiting over the slider since before the input was
+     * ready. There won't be any mouse event if it doesn't move. */
+    if( isVisible() && underMouse() &&
+        ( b_changed || ( mThumbnailKey < 0 && !isSliding ) ) )
+    {
+        const QPoint pos = mapFromGlobal( QCursor::pos() );
+        if( rect().contains( pos ) )
+            updateTooltip( pos );
+    }
 }
 
 void SeekSlider::startSeekTimer()
@@ -315,6 +332,10 @@ void SeekSlider::mouseReleaseEvent( QMouseEvent *event )
     }
     event->accept();
     processReleasedButton();
+
+    /* The thumbnail is hidden while sliding */
+    if( rect().contains( event->pos() ) )
+        updateTooltip( event->pos() );
 }
 
 void SeekSlider::mousePressEvent( QMouseEvent* event )
@@ -389,43 +410,114 @@ void SeekSlider::mouseMoveEvent( QMouseEvent *event )
         emit sliderMoved( value() );
     }
 
-    /* Tooltip */
-    if ( inputLength > 0 )
+    updateTooltip( event->pos() );
+    event->accept();
+}
+
+/**
+ * Show what is under the mouse: the time and, unless the user is dragging the
+ * slider, the thumbnail.
+ */
+void SeekSlider::updateTooltip( const QPoint &pos )
+{
+    if( !isEnabled() || inputLength <= 0 || size().width() <= handleLength() )
+        return;
+
+    int margin = handleLength();
+    int posX = qMax( rect().left() + margin, qMin( rect().right() - margin, pos.x() ) );
+
+    QString chapterLabel;
+
+    if ( chapters && orientation() == Qt::Horizontal ) /* TODO: vertical */
     {
-        int margin = handleLength();
-        int posX = qMax( rect().left() + margin, qMin( rect().right() - margin, event->x() ) );
-
-        QString chapterLabel;
-
-        if ( orientation() == Qt::Horizontal ) /* TODO: vertical */
+        QList<SeekPoint> points = chapters->getPoints();
+        int i_selected = -1;
+        for( int i = 0 ; i < points.count() ; i++ )
         {
-            QList<SeekPoint> points = chapters->getPoints();
-            int i_selected = -1;
-            for( int i = 0 ; i < points.count() ; i++ )
-            {
-                int x = margin + points.at(i).time / 1000000.0 / inputLength * (size().width() - 2*margin);
-                if ( event->x() >= x )
-                    i_selected = i;
-            }
-            if ( i_selected >= 0 && i_selected < points.size() )
-            {
-                chapterLabel = points.at( i_selected ).name;
-            }
+            int x = margin + points.at(i).time / 1000000.0 / inputLength * (size().width() - 2*margin);
+            if ( pos.x() >= x )
+                i_selected = i;
         }
-
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-        const auto pos = event->globalPosition();
-#else
-        const auto pos = event->globalPos();
-#endif
-        QPoint target( pos.x() - ( event->x() - posX ),
-                QWidget::mapToGlobal( QPoint( 0, 0 ) ).y() );
-        if( likely( size().width() > handleLength() ) ) {
-            secstotimestr( psz_length, getValuePercentageFromXPos( event->x() ) * inputLength );
-            mTimeTooltip->setTip( target, psz_length, chapterLabel );
+        if ( i_selected >= 0 && i_selected < points.size() )
+        {
+            chapterLabel = points.at( i_selected ).name;
         }
     }
-    event->accept();
+
+    const float f_pos = getValuePercentageFromXPos( pos.x() );
+    secstotimestr( psz_length, f_pos * inputLength );
+    mTimeTooltip->setTip( mapToGlobal( QPoint( posX, 0 ) ), psz_length, chapterLabel );
+
+    if( !mTimeTooltip->isVisible() )
+    {
+        /* Don't show the tooltip if a menu is open */
+        if( qApp->activePopupWidget() )
+            return;
+        mTimeTooltip->show();
+    }
+
+    if( isSliding )
+        clearThumbnail();
+    else
+        requestThumbnail( f_pos );
+}
+
+void SeekSlider::clearThumbnail()
+{
+    if( mThumbnailKey >= 0 )
+    {
+        THEMIM->getThumbnailer()->cancel();
+        mThumbnailKey = -1;
+    }
+    mTimeTooltip->setThumbnail( QImage() );
+}
+
+void SeekSlider::hideTooltip()
+{
+    mTimeTooltip->hide();
+    clearThumbnail();
+}
+
+void SeekSlider::requestThumbnail( float pos )
+{
+#if HAS_QT56
+    const qreal ratio = devicePixelRatioF();
+#else
+    const qreal ratio = devicePixelRatio();
+#endif
+    QImage image;
+    qint64 key = THEMIM->getThumbnailer()->request( pos, inputLength, THUMBNAIL_SIZE * ratio,
+                                                    mThumbnailKey, &image );
+    if( key < 0 )
+        mTimeTooltip->setThumbnail( QImage() );
+    else if( key != mThumbnailKey )
+        /* Until the new thumbnail is ready, keep the previous one */
+        b_thumbnailShown = false;
+
+    mThumbnailKey = key;
+    if( !image.isNull() )
+        thumbnailReady( key, image );
+}
+
+void SeekSlider::thumbnailReady( qint64 key, const QImage &image )
+{
+    if( mThumbnailKey < 0 || !mTimeTooltip->isVisible() )
+        return;
+
+    /* While the mouse is moving fast, show the late thumbnails too, unless
+     * there is already a better one */
+    if( key == mThumbnailKey )
+        b_thumbnailShown = true;
+    else if( b_thumbnailShown )
+        return;
+
+    QImage thumbnail( image );
+#if HAS_QT56
+    thumbnail.setDevicePixelRatio( devicePixelRatioF() );
+#else
+    thumbnail.setDevicePixelRatio( devicePixelRatio() );
+#endif
+    mTimeTooltip->setThumbnail( thumbnail );
 }
 
 void SeekSlider::wheelEvent( QWheelEvent *event )
@@ -437,11 +529,14 @@ void SeekSlider::wheelEvent( QWheelEvent *event )
 }
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-void SeekSlider::enterEvent( QEnterEvent * )
-#else
-void SeekSlider::enterEvent( QEvent * )
-#endif
+void SeekSlider::enterEvent( QEnterEvent *event )
 {
+    const QPoint pos = event->position().toPoint();
+#else
+void SeekSlider::enterEvent( QEvent *event )
+{
+    const QPoint pos = static_cast<QEnterEvent *>( event )->pos();
+#endif
     /* Cancel the fade-out timer */
     hideHandleTimer->stop();
     /* Only start the fade-in if needed */
@@ -453,9 +548,7 @@ void SeekSlider::enterEvent( QEvent * )
         animHandle->setDirection( QAbstractAnimation::Forward );
         animHandle->start();
     }
-    /* Don't show the tooltip if the slider is disabled or a menu is open */
-    if( isEnabled() && inputLength > 0 && !qApp->activePopupWidget() )
-        mTimeTooltip->show();
+    updateTooltip( pos );
 }
 
 void SeekSlider::leaveEvent( QEvent * )
@@ -468,7 +561,7 @@ void SeekSlider::leaveEvent( QEvent * )
     if( !rect().contains( mapFromGlobal( QCursor::pos() ) ) ||
       ( !isActiveWindow() && !mTimeTooltip->isActiveWindow() ) )
     {
-        mTimeTooltip->hide();
+        hideTooltip();
     }
 }
 
@@ -502,7 +595,7 @@ void SeekSlider::paintEvent( QPaintEvent *ev )
 
 void SeekSlider::hideEvent( QHideEvent * )
 {
-    mTimeTooltip->hide();
+    hideTooltip();
 }
 
 bool SeekSlider::eventFilter( QObject *obj, QEvent *event )
@@ -520,7 +613,7 @@ bool SeekSlider::eventFilter( QObject *obj, QEvent *event )
         if( event->type() == QEvent::Leave ||
             event->type() == QEvent::MouseMove )
         {
-            mTimeTooltip->hide();
+            hideTooltip();
         }
 
         return false;

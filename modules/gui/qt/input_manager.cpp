@@ -30,6 +30,7 @@
 #include "input_manager.hpp"
 #include "recents.hpp"
 #include "managers/hold_speed.hpp"
+#include "managers/thumbnailer.hpp"
 
 #include <vlc_actions.h>           /* ACTION_ID */
 #include <vlc_url.h>            /* vlc_uri_decode */
@@ -989,6 +990,8 @@ MainInputManager::MainInputManager( intf_thread_t *_p_intf )
     im = new InputManager( this, p_intf );
     holdSpeed = new HoldSpeedController( p_intf, this );
     connect( im, &InputManager::voutListChanged, holdSpeed, &HoldSpeedController::setVouts );
+    thumbnailer = new VideoThumbnailer( p_intf, this );
+    connect( this, &MainInputManager::inputChanged, thumbnailer, &VideoThumbnailer::reset );
 
     /* Audio Menu */
     menusAudioMapper = new QSignalMapper();

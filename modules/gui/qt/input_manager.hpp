@@ -39,6 +39,7 @@
 #include <QEvent>
 class QSignalMapper;
 class HoldSpeedController;
+class VideoThumbnailer;
 
 enum { NORMAL,    /* loop: 0, repeat: 0 */
        REPEAT_ONE,/* loop: 0, repeat: 1 */
@@ -265,6 +266,7 @@ class MainInputManager : public QObject, public Singleton<MainInputManager>
 public:
     input_thread_t *getInput() { return p_input; }
     InputManager *getIM() { return im; }
+    VideoThumbnailer *getThumbnailer() { return thumbnailer; }
     inline input_item_t *currentInputItem()
     {
         return ( p_input ? input_GetItem( p_input ) : NULL );
@@ -293,6 +295,7 @@ private:
 
     InputManager            *im;
     HoldSpeedController     *holdSpeed;
+    VideoThumbnailer        *thumbnailer;
     input_thread_t          *p_input;
     intf_thread_t           *p_intf;
     QVLCBool random, repeat, loop;

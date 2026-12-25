@@ -32,6 +32,7 @@
 #endif
 
 #define TIP_HEIGHT 5
+#define THUMBNAIL_MARGIN 3
 
 TimeTooltip::TimeTooltip( QWidget *parent ) :
     QWidget( parent )
@@ -67,14 +68,26 @@ void TimeTooltip::adjustPosition()
     QRect textbox = metrics.boundingRect( mDisplayedText );
     textbox.adjust( -2, -2, 2, 2 );
     textbox.moveTo( 0, 0 );
+    const int textHeight = textbox.height();
+
+    // Make room for the thumbnail above the text
+    QRect box = textbox;
+    if( !mThumbnail.isNull() )
+    {
+        const QSize thumbnail = thumbnailSize();
+        box.setWidth( qMax( textbox.width(), thumbnail.width() + 2 * THUMBNAIL_MARGIN ) );
+        box.setHeight( textHeight + thumbnail.height() + THUMBNAIL_MARGIN );
+        textbox = QRect( 0, box.height() - textHeight, box.width(), textHeight );
+    }
+    mTextBox = textbox;
 
     // Resize the widget to fit our needs
-    QSize size( textbox.width() + 1, textbox.height() + TIP_HEIGHT + 1 );
+    QSize size( box.width() + 1, box.height() + TIP_HEIGHT + 1 );
 
     // The desired label position is just above the target
     QPoint position( mTarget.x() - size.width() / 2,
 #if defined( Q_OS_WIN )
-        mTarget.y() - 2 * size.height() - TIP_HEIGHT / 2 );
+        mTarget.y() - size.height() - ( textHeight + TIP_HEIGHT + 1 ) - TIP_HEIGHT / 2 );
 #else
         mTarget.y() - size.height() - TIP_HEIGHT / 2 );
 #endif
@@ -96,9 +109,9 @@ void TimeTooltip::adjustPosition()
     move( position );
 
     int tipX = mTarget.x() - position.x();
-    if( mBox != textbox || mTipX != tipX )
+    if( mBox != box || mTipX != tipX )
     {
-        mBox = textbox;
+        mBox = box;
         mTipX = tipX;
 
         resize( size );
@@ -144,6 +157,21 @@ void TimeTooltip::setTip( const QPoint& target, const QString& time, const QStri
     raise();
 }
 
+QSize TimeTooltip::thumbnailSize() const
+{
+    return mThumbnail.size() / mThumbnail.devicePixelRatio();
+}
+
+void TimeTooltip::setThumbnail( const QImage& image )
+{
+    const bool b_resize = image.size() != mThumbnail.size() ||
+                          image.devicePixelRatio() != mThumbnail.devicePixelRatio();
+    mThumbnail = image;
+    if( b_resize )
+        adjustPosition();
+    update();
+}
+
 void TimeTooltip::show()
 {
     setVisible( true );
@@ -161,5 +189,12 @@ void TimeTooltip::paintEvent( QPaintEvent * )
 
     p.setFont( mFont );
     p.setPen( QPen( qApp->palette().text(), 1 ) );
-    p.drawText( mBox, Qt::AlignCenter, mDisplayedText );
+    p.drawText( mTextBox, Qt::AlignCenter, mDisplayedText );
+
+    if( !mThumbnail.isNull() )
+    {
+        QRect rect( QPoint( 0, THUMBNAIL_MARGIN ), thumbnailSize() );
+        rect.moveLeft( ( mBox.width() - rect.width() + 1 ) / 2 );
+        p.drawImage( rect, mThumbnail );
+    }
 }

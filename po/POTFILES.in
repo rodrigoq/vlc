@@ -767,6 +767,8 @@ modules/gui/qt/managers/addons_manager.cpp
 modules/gui/qt/managers/addons_manager.hpp
 modules/gui/qt/managers/hold_speed.cpp
 modules/gui/qt/managers/hold_speed.hpp
+modules/gui/qt/managers/thumbnailer.cpp
+modules/gui/qt/managers/thumbnailer.hpp
 modules/gui/qt/menus.cpp
 modules/gui/qt/menus.hpp
 modules/gui/qt/qt.cpp
