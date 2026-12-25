@@ -228,7 +228,7 @@ nobase_dist_vlcdata_DATA += \
 	lua/http/js/ratchet.custom.min.js \
 	lua/http/js/themoviedb.min.js \
 	lua/http/js/video-name-parser.min.js \
-	lua/http/js/vlcapp.min.js \
+	lua/http/js/vlcapp.js \
 	lua/http/requests/README.txt \
 	lua/http/requests/browse.json \
 	lua/http/requests/browse.xml \
@@ -243,7 +243,6 @@ endif
 MOSTLYCLEANFILES += $(nobase_vlcdata_DATA)
 
 EXTRA_DIST += \
-	lua/http/js/vlcapp.js \
 	lua/README.txt \
 	lua/extensions/README.txt \
 	lua/extensions/VLSub.lua \

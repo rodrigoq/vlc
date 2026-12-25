@@ -798,6 +798,83 @@ var VLCRemote = angular.module('VLCRemote', ['ngTouch', 'pascalprecht.translate'
 			TMDBid: null,
 			poster_path: null
 		};
+		// Póster pedido a mano: busca en TMDB aunque el nombre no parezca de película o serie
+		this.poster = {
+			file: null,	// archivo al que corresponden url y state
+			url: null,
+			state: '',	// '', 'SEARCHING', 'NOT_FOUND' o 'ERROR'
+			current: function(){
+				var i = $scope.status.information;
+				return i && i.category && i.category.meta ? i.category.meta.filename : undefined;
+			},
+			isCurrent: function(){
+				return this.file !== null && this.file === this.current();
+			},
+			getUrl: function(){
+				return this.isCurrent() ? this.url : null;
+			},
+			getState: function(){
+				return this.isCurrent() ? this.state : '';
+			},
+			fetch: function(){
+				var self = this, file = this.current(), title = $scope.status.information.category.meta.title;
+				if(!file || this.getState() == 'SEARCHING') return;
+				if(!this.isCurrent()) this.url = null;
+				this.file = file;
+				this.state = 'SEARCHING';
+
+				// Los callbacks llegan fuera de Angular, y puede haber cambiado el archivo
+				var finish = function(state, url){
+					$scope.$applyAsync(function(){
+						if(self.file !== file) return;
+						self.state = state;
+						if(url) self.url = url;
+					});
+				};
+				var fail = function(){ finish('ERROR'); };
+				var show = function(path){
+					// el parámetro evita que el navegador use la copia que ya tenía
+					var url = theMovieDb.common.images_uri + 'w500' + path + '?r=' + Date.now();
+					var img = new Image();
+					img.onload = function(){ finish('', url); };
+					img.onerror = fail;
+					img.src = url;
+				};
+
+				var video = parseVideoName(file);
+				var name = video.name || file.replace(/\.[^.]*$/, '').replace(/[._]+/g, ' ');
+				var series = video.type == 'series';
+				var tries = [];
+				var add = function(method, query, year){
+					var options = {query: encodeURIComponent(query)};
+					if(year) options.year = year;
+					tries.push({method: method, options: options});
+				};
+				if(series) add('getTv', name);
+				if(video.year) add('getMovie', name, video.year);
+				add('getMovie', name);
+				if(!series) add('getTv', name);
+				if(title && title != file){
+					add('getMovie', title);
+					add('getTv', title);
+				}
+				var next = function(){
+					var t = tries.shift();
+					if(!t) return finish('NOT_FOUND');
+					theMovieDb.search[t.method](t.options, function(data){
+						var found = data.results.filter(function(r){ return r.poster_path; })[0];
+						if(!found) return next();
+						if(!series || t.method != 'getTv') return show(found.poster_path);
+						// en las series, el de la temporada si lo hay
+						theMovieDb.tvSeasons.getById({id: found.id, season_number: video.season}, function(s){
+							show(s.poster_path || found.poster_path);
+						}, function(){ show(found.poster_path); });
+					}, fail);
+				};
+				next();
+			}
+		};
+
 		//Watcher for Info and Streams
 		$scope.$watch('status', function(newval, oldval){
 			//reload statistics each beacon

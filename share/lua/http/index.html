@@ -85,6 +85,26 @@
 			-webkit-filter:grayscale(1);
 		}
 		
+		.now-playing {
+			display: flex;
+			align-items: center;
+			margin-top: 44px;
+			padding: 8px 10px;
+			text-align: left;
+		}
+		.now-playing .name {
+			flex: 1;
+			min-width: 0;
+			margin-right: 10px;
+			overflow-wrap: break-word;
+		}
+		.now-playing p {
+			margin: 0;
+		}
+		.now-playing .btn .icon {
+			font-size: 16px;
+		}
+		
 		div.loader-wrapper {
 			z-index: 1001;
 			position: fixed;
@@ -193,13 +213,13 @@
 	<script defer type="text/javascript" src="js/angular-translate.min.js"></script>
 	<script defer type="text/javascript" src="js/angular-translate-loader-static-files.min.js"></script>
 	<!-- VLC Angular App -->
-	<script defer type="text/javascript" src="js/vlcapp.min.js"></script>
+	<script defer type="text/javascript" src="js/vlcapp.js"></script>
 	<!-- Ratchet JS -->
 	<script async type="text/javascript" src="js/ratchet.custom.min.js"></script>
 
 	<!-- TMDB JS API -->
-	<script async type="text/javascript" src="js/themoviedb.min.js"></script>
-	<script async type="text/javascript" src="js/video-name-parser.min.js"></script>
+	<script defer type="text/javascript" src="js/themoviedb.min.js"></script>
+	<script defer type="text/javascript" src="js/video-name-parser.min.js"></script>
 
 </head>	
 <body ng-controller="Status as curr" ng-class="{'loaded':loaded}">
@@ -577,11 +597,17 @@
 
 <!--Main display-->
 	<div class="content" style="text-align:center;">
+		<div class="now-playing" ng-if="status.state!='stopped' && curr.poster.current()">
+			<div class="name">{{curr.poster.current()}}
+				<p ng-if="curr.poster.getState()">{{'POSTER.'+curr.poster.getState() | translate}}</p>
+			</div>
+			<button class="btn btn-outlined" type="button" title="{{'POSTER.DOWNLOAD' | translate}}" ng-disabled="curr.poster.getState()=='SEARCHING'" ng-click="curr.poster.fetch()"><span class="icon icon-download"></span> {{'POSTER.BUTTON' | translate}}</button>
+		</div>
 		<div class="slider" style="background-color: rgb(255, 255, 255);">
 			<div class="slide-group">
 				<div class="slide" ng-swipe-right="curr.Swipe(false)" ng-swipe-left="curr.Swipe(true)">
 
-					<img alt="Cover" id="albumArt" onload="this.style.opacity=1;" fallback-src="img/vlc-48.png" ng-src="{{curr.info.poster_path || '/art?'+status.information.category.meta.filename}}" style="transition: all ease-in-out 0.5s; opacity:0; margin: 44px auto 88px; max-width: 100%;" ng-class="{grayscale: !focused}">
+					<img alt="Cover" id="albumArt" onload="this.style.opacity=1;" fallback-src="img/vlc-48.png" ng-src="{{curr.poster.getUrl() || curr.info.poster_path || '/art?'+status.information.category.meta.filename}}" style="transition: all ease-in-out 0.5s; opacity:0; margin: 10px auto 88px; max-width: 100%;" ng-class="{grayscale: !focused}">
 						
 				</div>
 			</div>

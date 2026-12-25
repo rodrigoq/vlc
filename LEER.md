@@ -15,7 +15,7 @@ Este archivo reemplaza a `LEER.txt` para compilar el programa completo. El proce
 | Mantener apretado el botón izquierdo sobre el video reproduce a 2x; al soltar vuelve a la velocidad anterior | `modules/gui/qt/managers/hold_speed.cpp` y `.hpp` |
 | Thumbnails al pasar el mouse por la barra de tiempo | `modules/gui/qt/managers/thumbnailer.cpp` y `.hpp`, `util/timetooltip.*`, `util/input_slider.*` |
 
-La interfaz web original se reemplazó por [vlc-remote](https://github.com/inflamus/vlc-remote) (Angular). Del original quedan `favicon.ico`, `custom.lua` y `requests/`, que es la API y la usan también otros controles remotos; vlc-remote trae sus propios `requests/*.json`, equivalentes pero más viejos, y no se usan. Se usa `js/vlcapp.min.js`; `js/vlcapp.js` es el fuente y no se empaqueta. Si se agregan o sacan archivos, hay que actualizar la lista en `share/Makefile.am`.
+La interfaz web original se reemplazó por [vlc-remote](https://github.com/inflamus/vlc-remote) (Angular). Del original quedan `favicon.ico`, `custom.lua` y `requests/`, que es la API y la usan también otros controles remotos; vlc-remote trae sus propios `requests/*.json`, equivalentes pero más viejos, y no se usan. El código está en `js/vlcapp.js`, que se usa sin minificar. Si se agregan o sacan archivos, hay que actualizar la lista en `share/Makefile.am`.
 
 Para ajustar el 2x: `HOLD_RATE` (velocidad) y `HOLD_DELAY` (milisegundos hasta que se activa).
 

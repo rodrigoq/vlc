@@ -47,6 +47,13 @@
     "PRESETS": "Presets",
     "EQ": "Parametric Equalizer"
   },
+  "POSTER": {
+    "BUTTON": "Poster",
+    "DOWNLOAD": "Download poster again",
+    "SEARCHING": "Searching poster...",
+    "NOT_FOUND": "Poster not found",
+    "ERROR": "Could not download the poster"
+  },
   "HEADER2": {
     "INFO": "Info",
     "PLAYLIST": "Playlist",
