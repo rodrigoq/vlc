@@ -258,6 +258,6 @@ rm -rf sdk; mkdir portable
 find . \( -name '*.dll' -o -name '*.exe' \) -print0 | xargs -0 -P$(nproc) -n8 x86_64-w64-mingw32-strip --strip-all || exit 1
 cd .. && rm -f ../$V-portable.7z && 7z a -mx=3 ../$V-portable.7z $V >/dev/null || exit 1
 rm -rf "$DEST/$V/locale"   # idiomas de una compilación anterior
-mkdir -p "$DEST" && 7z x -y "-o$DEST" $B/$V-portable.7z >/dev/null || { echo "ERROR al copiar (¿VLC abierto?)"; exit 1; }
+mkdir -p "$DEST" && cp -r $V "$DEST/" || { echo "ERROR al copiar (¿VLC abierto?)"; exit 1; }
 echo "portable ok: $DEST/$V"
 ```
