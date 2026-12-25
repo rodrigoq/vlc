@@ -158,10 +158,15 @@ T=x86_64-w64-mingw32; B=$PWD; V=$(realpath ../vlc); J=$(nproc)
 mkdir -p extras/tools && cd extras/tools
 $V/extras/tools/bootstrap && make -j$J
 export PATH=$B/extras/tools/build/bin:$B/contrib/$T/bin:$PATH
-SHA=$(cd $V && bash extras/ci/get-contrib-sha.sh win64)
+# El commit más reciente que tenga librerías publicadas (los commits propios no las tienen)
+URL=https://artifacts.videolan.org/vlc-3.0/win64/vlc-contrib-$T; SHA=
+for s in $(cd $V && git rev-list -30 HEAD -- extras/tools contrib extras/ci extras/package/win32); do
+  if curl -sfIL -o /dev/null $URL-$s.tar.zst; then SHA=$s; break; fi
+done
+[ -n "$SHA" ] || { echo "ERROR: no se encontraron librerías publicadas en $URL"; exit 1; }
 mkdir -p $B/contrib/contrib-win64 && cd $B/contrib/contrib-win64
 $V/contrib/bootstrap --host=$T --prefix=../$T
-make prebuilt PREBUILT_URL="https://artifacts.videolan.org/vlc-3.0/win64/vlc-contrib-$T-$SHA.tar.zst"
+make prebuilt PREBUILT_URL="$URL-$SHA.tar.zst"
 make .luac
 cd $V && ./bootstrap
 cd $B && ./mkcompat.sh
