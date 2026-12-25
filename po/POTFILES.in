@@ -1269,20 +1269,6 @@ modules/visualization/visual/visual.c
 modules/visualization/visual/window_presets.h
 modules/visualization/vsxu.cpp
 share/org.videolan.vlc.appdata.xml.in.in
-share/lua/http/dialogs/batch_window.html
-share/lua/http/dialogs/browse_window.html
-share/lua/http/dialogs/create_stream.html
-share/lua/http/dialogs/equalizer_window.html
-share/lua/http/dialogs/error_window.html
-share/lua/http/dialogs/mosaic_window.html
-share/lua/http/dialogs/offset_window.html
-share/lua/http/dialogs/stream_config_window.html
-share/lua/http/dialogs/stream_window.html
-share/lua/http/index.html
-share/lua/http/mobile_browse.html
-share/lua/http/mobile_equalizer.html
-share/lua/http/mobile.html
-share/lua/http/mobile_view.html
 
 
 # qt .ui files

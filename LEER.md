@@ -9,9 +9,13 @@ Este archivo reemplaza a `LEER.txt` para compilar el programa completo. El proce
 | Cambio | Dónde |
 |---|---|
 | El web server no pide contraseña | `modules/lua/libs/httpd.c`, `src/network/httpd.c` |
+| Interfaz web nueva (vlc-remote-angular) | `share/lua/http` |
+| La ventana About muestra "(2x + thumbnails)" | `modules/gui/qt/dialogs/help.cpp` (`ABOUT_VERSION`) |
 | El botón "Continuar" queda visible más tiempo | `modules/gui/qt/main_interface.cpp` (`resumeTimer->setInterval`) |
 | Mantener apretado el botón izquierdo sobre el video reproduce a 2x; al soltar vuelve a la velocidad anterior | `modules/gui/qt/managers/hold_speed.cpp` y `.hpp` |
 | Thumbnails al pasar el mouse por la barra de tiempo | `modules/gui/qt/managers/thumbnailer.cpp` y `.hpp`, `util/timetooltip.*`, `util/input_slider.*` |
+
+La interfaz web original se reemplazó por [vlc-remote](https://github.com/inflamus/vlc-remote) (Angular). Del original quedan `favicon.ico`, `custom.lua` y `requests/`, que es la API y la usan también otros controles remotos; vlc-remote trae sus propios `requests/*.json`, equivalentes pero más viejos, y no se usan. Se usa `js/vlcapp.min.js`; `js/vlcapp.js` es el fuente y no se empaqueta. Si se agregan o sacan archivos, hay que actualizar la lista en `share/Makefile.am`.
 
 Para ajustar el 2x: `HOLD_RATE` (velocidad) y `HOLD_DELAY` (milisegundos hasta que se activa).
 
@@ -247,6 +251,7 @@ if [ ! -f config.status ]; then
     --enable-qt --enable-skins2 --enable-update-check --enable-dvdread --enable-caca --disable-nls || { echo "ERROR en configure"; exit 1; }
 fi
 make -k -j$(nproc) || { echo "ERROR en make"; exit 1; }
+rm -rf _win32/share/vlc/lua/http vlc-*/lua/http   # para que no queden archivos de una interfaz web anterior
 make package-win-common || { echo "ERROR en package"; exit 1; }
 echo "release ok: $(find vlc-*/plugins -name '*.dll' | wc -l) plugins"
 ```
@@ -263,7 +268,7 @@ rm -rf portable-out && mkdir portable-out && cp -r release/$V portable-out/ && c
 rm -rf sdk; mkdir portable
 find . \( -name '*.dll' -o -name '*.exe' \) -print0 | xargs -0 -P$(nproc) -n8 x86_64-w64-mingw32-strip --strip-all || exit 1
 cd .. && rm -f ../$V-portable.7z && 7z a -mx=3 ../$V-portable.7z $V >/dev/null || exit 1
-rm -rf "$DEST/$V/locale"   # idiomas de una compilación anterior
+rm -rf "$DEST/$V/locale" "$DEST/$V/lua/http"   # restos de una compilación anterior
 mkdir -p "$DEST" && cp -r $V "$DEST/" || { echo "ERROR al copiar (¿VLC abierto?)"; exit 1; }
 echo "portable ok: $DEST/$V"
 ```
@@ -282,6 +287,7 @@ rmdir portable || exit 1   # con esa carpeta la configuración no iría a %APPDA
 mkdir NSIS && cp $N/nsProcess.nsh $N/vlc_branding.bmp NSIS/ && cp -r $N/languages $N/helpers . || exit 1
 i686-w64-mingw32-gcc $N/nsProcess/nsProcess.c $N/nsProcess/pluginapi.c -shared -o NSIS/nsProcess.dll \
   -lole32 -static-libgcc -D_UNICODE=1 -DUNICODE=1 && i686-w64-mingw32-strip NSIS/nsProcess.dll || exit 1
+(cd $B/release && ./config.status -q extras/package/win32/NSIS/vlc.win32.nsi) || exit 1   # por si cambió el .nsi.in
 # Sin ActiveX (axvlc.dll sale de otro repo, npapi-vlc) y con "-patched" en el nombre
 sed -e '/^!define INSTALL_ACTIVEX/d' -e '/OutFile/s/-win64\.exe/-win64-patched.exe/' \
   $B/release/extras/package/win32/NSIS/vlc.win32.nsi > vlc.win32.nsi

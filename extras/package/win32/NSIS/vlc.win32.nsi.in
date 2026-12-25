@@ -320,6 +320,8 @@ skip_uninstall32_cleanup:
   !insertmacro InstallFolderOptional locale
   !insertmacro InstallFolder hrtfs
 @BUILD_SKINS_TRUE@   !insertmacro InstallFolder skins
+  ; Interfaz web de una instalacion anterior: al reinstalar la misma version no se borra sola
+@BUILD_LUA_TRUE@     RMDir /r "$INSTDIR\lua\http"
 @BUILD_LUA_TRUE@     !insertmacro InstallFolder lua
 
   ; Generate the cache and add it to uninstall.log

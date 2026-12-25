@@ -179,69 +179,71 @@ nobase_doc_DATA = \
 	$(NULL)
 
 nobase_dist_vlcdata_DATA += \
-	lua/http/view.html \
-	lua/http/mobile.html \
-	lua/http/dialogs/create_stream.html \
-	lua/http/dialogs/equalizer_window.html \
-	lua/http/dialogs/mosaic_window.html \
-	lua/http/dialogs/batch_window.html \
-	lua/http/dialogs/error_window.html \
-	lua/http/dialogs/browse_window.html \
-	lua/http/dialogs/stream_window.html \
-	lua/http/dialogs/offset_window.html \
-	lua/http/dialogs/stream_config_window.html \
+	lua/http/css/input-range.min.css \
+	lua/http/css/ratchet-theme-ios.min.css \
+	lua/http/css/ratchet.min.css \
 	lua/http/custom.lua \
-	lua/http/vlm.html \
-	lua/http/images/buttons.png \
-	lua/http/images/speaker-32.png \
-	lua/http/images/vlc-48.png \
-	lua/http/images/Audio-48.png \
-	lua/http/images/Folder-48.png \
-	lua/http/images/Other-48.png \
-	lua/http/images/Back-48.png \
-	lua/http/images/Video-48.png \
-	lua/http/images/vlc16x16.png \
-	lua/http/mobile_equalizer.html \
-	lua/http/vlm_export.html \
-	lua/http/mobile_browse.html \
 	lua/http/favicon.ico \
-	lua/http/mobile_view.html \
-	lua/http/requests/playlist.xml \
-	lua/http/requests/playlist.json \
-	lua/http/requests/README.txt \
-	lua/http/requests/playlist_jstree.xml \
-	lua/http/requests/browse.xml \
-	lua/http/requests/browse.json \
-	lua/http/requests/vlm_cmd.xml \
-	lua/http/requests/status.xml \
-	lua/http/requests/status.json \
-	lua/http/requests/vlm.xml \
+	lua/http/fonts/ratchicons.eot \
+	lua/http/fonts/ratchicons.svg \
+	lua/http/fonts/ratchicons.ttf \
+	lua/http/fonts/ratchicons.woff \
+	lua/http/img/favicons/android-chrome-144x144.png \
+	lua/http/img/favicons/android-chrome-192x192.png \
+	lua/http/img/favicons/android-chrome-36x36.png \
+	lua/http/img/favicons/android-chrome-48x48.png \
+	lua/http/img/favicons/android-chrome-72x72.png \
+	lua/http/img/favicons/android-chrome-96x96.png \
+	lua/http/img/favicons/apple-touch-icon-114x114.png \
+	lua/http/img/favicons/apple-touch-icon-120x120.png \
+	lua/http/img/favicons/apple-touch-icon-144x144.png \
+	lua/http/img/favicons/apple-touch-icon-152x152.png \
+	lua/http/img/favicons/apple-touch-icon-180x180.png \
+	lua/http/img/favicons/apple-touch-icon-57x57.png \
+	lua/http/img/favicons/apple-touch-icon-60x60.png \
+	lua/http/img/favicons/apple-touch-icon-72x72.png \
+	lua/http/img/favicons/apple-touch-icon-76x76.png \
+	lua/http/img/favicons/apple-touch-icon-precomposed.png \
+	lua/http/img/favicons/apple-touch-icon.png \
+	lua/http/img/favicons/browserconfig.xml \
+	lua/http/img/favicons/favicon-16x16.png \
+	lua/http/img/favicons/favicon-32x32.png \
+	lua/http/img/favicons/favicon-96x96.png \
+	lua/http/img/favicons/favicon.ico \
+	lua/http/img/favicons/manifest.json \
+	lua/http/img/favicons/mstile-144x144.png \
+	lua/http/img/favicons/mstile-150x150.png \
+	lua/http/img/favicons/mstile-310x150.png \
+	lua/http/img/favicons/mstile-310x310.png \
+	lua/http/img/favicons/mstile-70x70.png \
+	lua/http/img/favicons/safari-pinned-tab.svg \
+	lua/http/img/vlc-48.png \
+	lua/http/img/vlc16x16.png \
 	lua/http/index.html \
-	lua/http/css/ui-lightness/jquery-ui-1.8.13.custom.css \
-	lua/http/css/ui-lightness/images/ui-bg_diagonals-thick_20_666666_40x40.png \
-	lua/http/css/ui-lightness/images/ui-bg_flat_10_000000_40x100.png \
-	lua/http/css/ui-lightness/images/ui-icons_ffffff_256x240.png \
-	lua/http/css/ui-lightness/images/ui-bg_gloss-wave_35_f6a828_500x100.png \
-	lua/http/css/ui-lightness/images/ui-bg_glass_65_ffffff_1x400.png \
-	lua/http/css/ui-lightness/images/ui-icons_222222_256x240.png \
-	lua/http/css/ui-lightness/images/ui-bg_glass_100_f6f6f6_1x400.png \
-	lua/http/css/ui-lightness/images/ui-bg_highlight-soft_100_eeeeee_1x100.png \
-	lua/http/css/ui-lightness/images/ui-bg_highlight-soft_75_ffe45c_1x100.png \
-	lua/http/css/ui-lightness/images/ui-bg_diagonals-thick_18_b81900_40x40.png \
-	lua/http/css/ui-lightness/images/ui-icons_ffd27a_256x240.png \
-	lua/http/css/ui-lightness/images/ui-icons_228ef1_256x240.png \
-	lua/http/css/ui-lightness/images/ui-icons_ef8c08_256x240.png \
-	lua/http/css/ui-lightness/images/ui-bg_glass_100_fdf5ce_1x400.png \
-	lua/http/css/main.css \
-	lua/http/css/mobile.css \
-	lua/http/js/ui.js \
-	lua/http/js/common.js \
-	lua/http/js/jquery.jstree.js \
-	lua/http/js/controllers.js
+	lua/http/js/angular-touch.min.js \
+	lua/http/js/angular-translate-loader-static-files.min.js \
+	lua/http/js/angular-translate.min.js \
+	lua/http/js/angular.min.js \
+	lua/http/js/locales/en.json \
+	lua/http/js/ratchet.custom.min.js \
+	lua/http/js/themoviedb.min.js \
+	lua/http/js/video-name-parser.min.js \
+	lua/http/js/vlcapp.min.js \
+	lua/http/requests/README.txt \
+	lua/http/requests/browse.json \
+	lua/http/requests/browse.xml \
+	lua/http/requests/playlist.json \
+	lua/http/requests/playlist.xml \
+	lua/http/requests/playlist_jstree.xml \
+	lua/http/requests/status.json \
+	lua/http/requests/status.xml \
+	lua/http/requests/vlm.xml \
+	lua/http/requests/vlm_cmd.xml
 endif
 MOSTLYCLEANFILES += $(nobase_vlcdata_DATA)
 
 EXTRA_DIST += \
+	lua/http/js/vlcapp.js \
 	lua/README.txt \
 	lua/extensions/README.txt \
 	lua/extensions/VLSub.lua \
